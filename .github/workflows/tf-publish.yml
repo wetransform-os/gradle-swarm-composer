@@ -19,7 +19,7 @@ jobs:
     # Only on main repository (don't publish on forks)
     if: github.repository_owner == 'wetransform-os'
 
-    uses: wetransform/gha-workflows/.github/workflows/gradle-library-publish.yml@04362756c3b3abc8c2505617a37ec16fb0a5b7ce # v4.9.0
+    uses: wetransform/gha-workflows/.github/workflows/gradle-library-publish.yml@9b8749509fa0a3ddfbaffa46aa7d73db7a446519 # v4.10.0
     with:
       multi-module: false
       semantic-release: false
