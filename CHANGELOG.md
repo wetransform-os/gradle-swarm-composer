@@ -1,3 +1,9 @@
+## [3.1.1](https://github.com/wetransform-os/gradle-swarm-composer/compare/v3.1.0...v3.1.1) (2027-01-01)
+
+### Bug Fixes
+
+* ask fnox for names that it accepts ([930e2c4](https://github.com/wetransform-os/gradle-swarm-composer/commit/930e2c41807474e60617b690d706a48f7a4aac21))
+
 ## [3.1.0](https://github.com/wetransform-os/gradle-swarm-composer/compare/v3.0.0...v3.1.0) (2026-09-03)
 
 ### Features
