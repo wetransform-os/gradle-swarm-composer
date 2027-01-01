@@ -94,18 +94,64 @@ class VaultPasswordResolverTest {
     def runner = new FakeRunner(['vault_password': ok('generic-fnox')])
     def r = resolver([:], runner)
 
-    assert r.resolve('my-setup') == 'generic-fnox'
+    assert r.resolve('dev') == 'generic-fnox'
     assert runner.calls == [
       [
         'fnox',
         'get',
-        'vault_password_my-setup'
+        'vault_password_dev'
       ],
       [
         'fnox',
         'get',
         'vault_password'
       ]
+    ]
+  }
+
+  @Test
+  void testFnoxKeyIsValidEnvironmentVariableName() {
+    def runner = new FakeRunner(['vault_password_my_setup_1': ok('setup-fnox')])
+    def r = resolver([:], runner)
+
+    assert r.resolve('my-setup.1') == 'setup-fnox'
+    assert runner.calls*.last() == ['vault_password_my_setup_1']
+  }
+
+  /** fnox before 1.34.1 accepts any name, so there can be configurations with the name of the setup as it is. */
+  @Test
+  void testFnoxKeyWithSetupNameAsItIs() {
+    def runner = new FakeRunner(['vault_password_my-setup': ok('setup-fnox'), 'vault_password': ok('generic-fnox')])
+    def r = resolver([:], runner)
+
+    assert r.resolve('my-setup') == 'setup-fnox'
+    assert runner.calls*.last() == [
+      'vault_password_my_setup',
+      'vault_password_my-setup'
+    ]
+  }
+
+  @Test
+  void testPropertyKeepsSetupName() {
+    def runner = new FakeRunner()
+    def r = resolver(['vault_password_my_setup': 'other', 'vault_password_my-setup': 'setup-secret'], runner)
+
+    assert r.resolve('my-setup') == 'setup-secret'
+    assert runner.calls.isEmpty()
+  }
+
+  @Test
+  void testMissingPasswordMessageListsBothFnoxKeys() {
+    def r = resolver([:], new FakeRunner())
+
+    assert r.resolve('my-setup') == null
+    String msg = r.missingPasswordMessage('my-setup')
+    assert msg.readLines().drop(1)*.trim() == [
+      '- Gradle property vault_password_my-setup',
+      '- Gradle property vault_password',
+      "- fnox get vault_password_my_setup: Secret 'vault_password_my_setup' not found",
+      "- fnox get vault_password_my-setup: Secret 'vault_password_my-setup' not found",
+      "- fnox get vault_password: Secret 'vault_password' not found"
     ]
   }
 
