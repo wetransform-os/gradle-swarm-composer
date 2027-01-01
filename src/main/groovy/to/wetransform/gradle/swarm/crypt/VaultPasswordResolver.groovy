@@ -149,7 +149,7 @@ class VaultPasswordResolver {
 
     String password = keys(setupName).findResult { String key -> fromProperty(key) }
     if (!password && fnoxExecutable) {
-      password = keys(setupName).findResult { String key -> fromFnox(key) }
+      password = fnoxKeys(setupName).findResult { String key -> fromFnox(key) }
     }
 
     cache[setupName] = password
@@ -165,7 +165,7 @@ class VaultPasswordResolver {
   synchronized String missingPasswordMessage(String setupName) {
     def sources = keys(setupName).collect { "Gradle property ${it}" }
     if (fnoxExecutable) {
-      sources.addAll(keys(setupName).collect { String key ->
+      sources.addAll(fnoxKeys(setupName).collect { String key ->
         String error = fnoxErrors[key]
         error ? "fnox get ${key}: ${error}" : "fnox get ${key}"
       })
@@ -185,6 +185,17 @@ class VaultPasswordResolver {
       "${PROPERTY_NAME}_${setupName}".toString(),
       PROPERTY_NAME
     ]
+  }
+
+  /**
+   * The keys for the lookup with fnox. Since version 1.34.1, fnox only accepts names that are valid for an
+   * environment variable, so a key like that is tried first. The name of the setup as it is comes second, for
+   * configurations that were written for older versions.
+   */
+  private List<String> fnoxKeys(String setupName) {
+    List<String> asTheyAre = keys(setupName)
+    String valid = asTheyAre.first().replaceAll(/[^A-Za-z0-9_]/, '_')
+    ([valid] + asTheyAre).unique()
   }
 
   private String fromProperty(String key) {

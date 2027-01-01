@@ -116,6 +116,11 @@ It is looked up in the following order, the first source that provides a passwor
 3. [fnox](https://fnox.jdx.dev) secret `vault_password_<setup>` (via `fnox get`)
 4. fnox secret `vault_password` (via `fnox get`)
 
+In the name of a fnox secret, replace every character of the setup name that is not a letter, a digit or an underscore with an underscore.
+For example, the secret for the setup `my-setup` is `vault_password_my_setup`.
+fnox 1.34.1 and newer refuse the whole `fnox.toml` if it has a name like `vault_password_my-setup`, older versions still accept it.
+The names of the Gradle properties contain the setup name as it is.
+
 The fnox lookup is only attempted if the `fnox` executable is found on the `PATH`.
 It can be turned off completely by setting `enableFnox = false` in the `composer` extension.
 It is run in the project directory, so the `fnox.toml` of the project (or a parent directory) is used.
